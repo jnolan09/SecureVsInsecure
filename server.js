@@ -38,4 +38,16 @@ app.post('/register', (req, res, next) => {
     res.redirect('/');
 });
 
+app.get('/posts/:id', (req, res) => {
+    const post = db.prepare('SELECT * FROM posts WHERE id=?').get(req.params.id);
+    if (!post) return res.sendStatus(404);
+    const comments = db.prepare('SELECT * FROM comments WHERE post_id=? ORDER BY id').all(post.id);
+    res.render('post', {post, comments});
+});
+app.post('/posts/:id/comments', (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
+    db.prepare('INSERT INTO comments (post_id, username, body) VALUES (?,?,?)').run(req.params.id, req.session.user.username, req.body.body);
+    res.redirect('/posts/' + req.params.id);
+});
+
 app.listen(process.env.PORT || 3000);

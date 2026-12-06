@@ -1,0 +1,16 @@
+<%- include('header') %>
+<h1><%= post.title %></h1>
+<p><%= post.body %></p>
+<h2>Comments</h2>
+<% for (const c of comments) { %>
+    <p><%= c.username %></p>
+    <p class="comment"><%- c.body %></p>
+<% } %>
+<% if (user) { %>
+    <form method="post" action="/posts/<%= post.id %>/comments">
+        <label for="comment">Comment</label>
+        <textarea id="comment" name="body" required></textarea>
+        <button>Post</button>
+    </form>
+<% } %>
+<%- include('footer') %>
