@@ -8,6 +8,7 @@
 <% } %>
 <% if (user) { %>
     <form method="post" action="/posts/<%= post.id %>/comments">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <label for="comment">Comment</label>
         <textarea id="comment" name="body" required></textarea>
         <button>Post</button>

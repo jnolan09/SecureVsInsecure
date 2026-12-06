@@ -8,6 +8,9 @@
 </table>
 <% for (const post of posts) { %>
     <p><%= post.title %></p>
-    <form method="post" action="/admin/delete/<%= post.id %>"><button>Delete</button></form>
+    <form method="post" action="/admin/delete/<%= post.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button>Delete</button>
+    </form>
 <% } %>
 <%- include('footer') %>
