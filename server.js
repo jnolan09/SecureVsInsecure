@@ -25,4 +25,6 @@ app.post('/login', (req, res, next) => {
     res.redirect('/');
 });
 
+app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/')));
+
 app.listen(process.env.PORT || 3000);
