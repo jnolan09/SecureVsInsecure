@@ -27,4 +27,15 @@ app.post('/login', (req, res, next) => {
 
 app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/')));
 
+app.get('/register', (req, res) => res.render('register', {error:null}));
+app.post('/register', (req, res, next) => {
+    const {username, email, password} = req.body;
+    if (!username || !email || !password) return res.render('register', {error: 'Fill in all fields'});
+    if (db.prepare('SELECT id FROM users WHERE username=?').get(username)) return res.render('register', {error: 'Username taken'});
+    db.prepare('INSERT INTO users (username, email, password) VALUES (?,?,?)').run(username, email, password);
+    const user = db.prepare('SELECT * FROM users WHERE username=?').get(username);
+    req.session.user = user;
+    res.redirect('/');
+});
+
 app.listen(process.env.PORT || 3000);
