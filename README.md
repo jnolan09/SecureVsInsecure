@@ -31,8 +31,8 @@ Open http://localhost:3000. The database (`securevsinsecure.db`) is created and 
 ## Test accounts
 Username | Password | Role
 ----------------------------------
-admin    | adminpassword26 | admin
-alice    | alicepassword26 | user
+| admin | adminpassword26 | admin |
+| alice | alicepassword26 | user |
 
 ## Licence
 MIT, see LICENSE
