@@ -2,6 +2,7 @@ const express = require('express');
 const session = require('express-session');
 const db = require ('./db');
 const app = express();
+const bcrypt = require('bcryptjs');
 
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
@@ -19,10 +20,13 @@ app.get('/', (req,res) => {
 app.get('/login', (req, res) => res.render('login', {error:null}));
 app.post('/login', (req, res, next) => {
     const {username, password} = req.body;
-    // Vulnerability 1: login query uses raw input
-    const user = db.prepare("SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'").get();
-    if (!user) return res.render('login', {error: 'Wrong username or password'});
-    req.session.user = user;
+    // Fix 1: parameterised query, so input cant change the SQL
+    const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+    // Fix 2: check password against the stored bcrypt hash 
+    if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+        return res.status(401).render('login', {error: 'Wrong username or password'});
+    }
+    req.session.user = {id: user.id, username: user.username, role: user.role};
     res.redirect('/');
 });
 
@@ -33,9 +37,10 @@ app.post('/register', (req, res, next) => {
     const {username, email, password} = req.body;
     if (!username || !email || !password) return res.render('register', {error: 'Fill in all fields'});
     if (db.prepare('SELECT id FROM users WHERE username=?').get(username)) return res.render('register', {error: 'Username taken'});
-    db.prepare('INSERT INTO users (username, email, password) VALUES (?,?,?)').run(username, email, password);
+    // Fix 2: store the bcrypt hash, never raw password
+    db.prepare('INSERT INTO users (username, email, password_hash) VALUES (?,?,?)').run(username, email, bcrypt.hashSync(password, 12));
     const user = db.prepare('SELECT * FROM users WHERE username=?').get(username);
-    req.session.user = user;
+    req.session.user = {id: user.id, username: user.username, role: user.role};
     res.redirect('/');
 });
 
