@@ -51,4 +51,22 @@ app.post('/posts/:id/comments', (req, res) => {
     res.redirect('/posts/' + req.params.id);
 });
 
+ // Vulnerability 5: only checks if someone is logged in, not if they are an admin
+ function adminOnly(req, res, next) {
+    if (!req.session.user) return res.redirect('/login');
+    next();
+ }
+ app.get('/admin', adminOnly, (req, res) => {
+    const users = db.prepare('SELECT * FROM users').all();
+    res.render('admin', {users, posts: db.prepare('SELECT * FROM posts').all()});
+ });
+app.post('/admin/delete/:id', adminOnly, (req, res) => {
+    db.prepare('DELETE FROM posts WHERE id=?').run(req.params.id);
+    res.redirect('/admin');
+});
+
+// Vulnerability 5: error details shown to the user
+app.use((err, req, res, next) => res.status(500).send('<pre>' + err.stack + '</pre>'));
+
+
 app.listen(process.env.PORT || 3000);

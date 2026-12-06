@@ -1,0 +1,13 @@
+<%- include('header') %>
+<h1>Admin</h1>
+<table>
+    <tr><th>Username</th><th>Email</th><th>Role</th><th>Password</th></tr>
+    <% for (const u of users) { %>
+        <tr><td><%= u.username %></td><td><%= u.email %></td><td><%= u.role %></td><td><%= u.password %></td></tr>
+    <% } %>
+</table>
+<% for (const post of posts) { %>
+    <p><%= post.title %></p>
+    <form method="post" action="/admin/delete/<%= post.id %>"><button>Delete</button></form>
+<% } %>
+<%- include('footer') %>
