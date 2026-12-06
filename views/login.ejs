@@ -1,0 +1,11 @@
+<%- include('header') %>
+<h1>Login</h1>
+<% if (error) {%><p class="error"><%= error %></p><%} %>
+<form method="post" action="/login">
+    <label for="usename">Username</label>
+    <input id="username" name="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+    <button>Submit</button>
+</form>
+<%- include('footer') %>

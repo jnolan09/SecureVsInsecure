@@ -15,4 +15,14 @@ app.get('/', (req,res) => {
     res.render('home', {posts});
 });
 
+app.get('/login', (req, res) => res.render('login', {error:null}));
+app.post('/login', (req, res, next) => {
+    const {username, password} = req.body;
+    // Vulnerability 1: login query uses raw input
+    const user = db.prepare("SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'").get();
+    if (!user) return res.render('login', {error: 'Wrong username or password'});
+    req.session.user = user;
+    res.redirect('/');
+});
+
 app.listen(process.env.PORT || 3000);
