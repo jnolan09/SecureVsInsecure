@@ -10,4 +10,9 @@ app.use(express.urlencoded({extended:false}));
 app.use(session({secret: 'secret123', resave: false, saveUninitialized: true, cookie: {httpOnly:false}}));
 app.use((req, res, next) => {res.locals.user = req.session.user; next();});
 
+app.get('/', (req,res) => {
+    const posts = db.prepare('SELECT * FROM posts').all();
+    res.render('home', {posts});
+});
+
 app.listen(process.env.PORT || 3000);

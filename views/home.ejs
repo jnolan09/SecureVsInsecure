@@ -1,0 +1,7 @@
+<%- include('header') %>
+<h1 id="greeting">Posts</h1>
+<% for (const post of posts) { %>
+    <h2><a href="/posts/<%= post.id %>"><%= post.title %></a></h2>
+    <p><%= post.body %></p>
+<% } %>
+<%- include('footer') %>
