@@ -29,8 +29,8 @@ npm start
 Open http://localhost:3000. The database (`securevsinsecure.db`) is created and filled with test data the first time the app starts. Delete to reset.
 
 ## Test accounts
-Username | Password | Role
-----------------------------------
+| Username | Password | Role |
+|-------|-----------------|-------|
 | admin | adminpassword26 | admin |
 | alice | alicepassword26 | user |
 
