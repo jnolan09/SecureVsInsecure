@@ -4,7 +4,7 @@
 <h2>Comments</h2>
 <% for (const c of comments) { %>
     <p><%= c.username %></p>
-    <p class="comment"><%- c.body %></p>
+    <p class="comment"><%= c.body %></p>
 <% } %>
 <% if (user) { %>
     <form method="post" action="/posts/<%= post.id %>/comments">
