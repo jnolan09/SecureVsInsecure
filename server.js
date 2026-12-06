@@ -4,11 +4,14 @@ const db = require ('./db');
 const app = express();
 const bcrypt = require('bcryptjs');
 const {csrfSync} = require('csrf-sync');
+const helmet = require('helmet');
 
 // Fix: the session secret comes from .env not the code
 if (!process.env.SESSION_SECRET) throw new Error('Set SESSION_SECRET in .env');
 
 app.set('view engine', 'ejs');
+// Fix: security headers (allow plain HTTP on localhost)
+app.use(helmet({contentSecurityPolicy: { directives: { upgradeInsecureRequests: null}}}));
 app.use(express.static('public'));
 app.use(express.urlencoded({extended:false}));
 // Fix: secure session cookie
@@ -84,13 +87,15 @@ app.post('/posts/:id/comments', (req, res) => {
     res.redirect('/posts/' + req.params.id);
 });
 
- // Vulnerability 5: only checks if someone is logged in, not if they are an admin
+ // Fix: check the admin role on the server
  function adminOnly(req, res, next) {
     if (!req.session.user) return res.redirect('/login');
+    if (req.session.user.role !== 'admin')
+        return res.sendStatus(403);
     next();
  }
  app.get('/admin', adminOnly, (req, res) => {
-    const users = db.prepare('SELECT * FROM users').all();
+    const users = db.prepare('SELECT id, username, email, role FROM users').all();
     res.render('admin', {users, posts: db.prepare('SELECT * FROM posts').all()});
  });
 app.post('/admin/delete/:id', adminOnly, (req, res) => {
