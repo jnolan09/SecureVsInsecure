@@ -1,0 +1,7 @@
+body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 15px; }
+nav a, nav form { margin-right: 12px; }
+nav form { display: inline; }
+label { display: block; margin-top: 10px; }
+button { margin: 8px 0; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 8px; }
