@@ -11,8 +11,9 @@ app.use(session({secret: 'secret123', resave: false, saveUninitialized: true, co
 app.use((req, res, next) => {res.locals.user = req.session.user; next();});
 
 app.get('/', (req,res) => {
-    const posts = db.prepare('SELECT * FROM posts').all();
-    res.render('home', {posts});
+    const q = String(req.query.q || '');
+    const posts = q ? db.prepare('SELECT * FROM posts WHERE title LIKE ?').all('%' + q + '%'):db.prepare('SELECT * FROM posts').all();
+    res.render('home', {posts, q});
 });
 
 app.get('/login', (req, res) => res.render('login', {error:null}));
