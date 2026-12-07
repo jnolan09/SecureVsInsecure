@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const {csrfSync} = require('csrf-sync');
 const helmet = require('helmet');
 const winston = require('winston');
+const fs = require('fs');
 
 // Fix: write security events to a log file
 const logger = winston.createLogger({
@@ -123,7 +124,13 @@ function adminOnly(req, res, next) {
 }
 app.get('/admin', adminOnly, (req, res) => {
     const users = db.prepare('SELECT id, username, email, role FROM users').all();
-    res.render('admin', {users, posts: db.prepare('SELECT * FROM posts').all()});
+    const posts = db.prepare('SELECT * FROM posts').all();
+    // Fix: monitoring - show the admin the latest security log entries 
+    let logLines = [];
+    try {
+        logLines = fs.readFileSync('logs/security.log', 'utf8').replace(/}\s*{/g, '}\n{').trim().split('\n').slice(-20).reverse();
+    } catch (e) {}
+    res.render('admin', {users, posts, logLines});
 });
 
 app.post('/admin/delete/:id', adminOnly, (req, res) => {
@@ -142,4 +149,4 @@ app.use((err, req, res, next) => {
         res.status(500).send('Something went wrong');
 });
 
-app.listen(process.env.PORT || 3000);
+app.listen(process.env.PORT || 3000, 'localhost');

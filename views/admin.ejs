@@ -13,4 +13,11 @@
     <button>Delete</button>
     </form>
 <% } %>
+<%# Fix: monitoring - read only view of the security log %>
+<h2>Security log</h2>
+<ul>
+    <% logLines.forEach(function(line) { %>
+        <li><%= line %></li>
+    <% }) %>
+</ul>
 <%- include('footer') %>
