@@ -1,5 +1,6 @@
 <%- include('header') %>
 <h1>Admin</h1>
+<%# Vulnerability 5: password column shown to any logged-in user %>
 <table>
     <tr><th>Username</th><th>Email</th><th>Role</th><th>Password</th></tr>
     <% for (const u of users) { %>

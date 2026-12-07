@@ -8,6 +8,7 @@ db.exec(`
     CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY, post_id INTEGER REFERENCES posts(id) ON DELETE CASCADE, username TEXT, body TEXT);
     `);
     if (!db.prepare('SELECT id FROM users LIMIT 1').get()) {
+        // Vulnerability 5: passwords stored in plain text (should be hashed)
         const addUser = db.prepare('INSERT INTO users (username, email,password, role) VALUES (?,?,?,?)');
         addUser.run('admin', 'admin@example.test', 'adminpassword26', 'admin');
         addUser.run('alice', 'alice@example.test', 'alicepassword26', 'user');

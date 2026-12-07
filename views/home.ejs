@@ -5,6 +5,7 @@
     <input id="q" name="q" value="<%= q %>">
     <button>Search</button>
 </form>
+<%# Vulnerability 2: reflected XSS - raw output prints q unescaped %>
 <% if (q) {%><p>Results for: <%- q %></p><%} %>
 <% for (const post of posts) { %>
     <h2><a href="/posts/<%= post.id %>"><%= post.title %></a></h2>
