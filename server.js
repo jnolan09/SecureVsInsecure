@@ -5,6 +5,13 @@ const app = express();
 const bcrypt = require('bcryptjs');
 const {csrfSync} = require('csrf-sync');
 const helmet = require('helmet');
+const winston = require('winston');
+
+// Fix: write security events to a log file
+const logger = winston.createLogger({
+    format: winston.format.combine(winston.format.timestamp(), winston.format.json()),
+    transports: [new winston.transports.File({filename: 'logs/security.log'})]
+}); 
 
 // Fix: the session secret comes from .env not the code
 if (!process.env.SESSION_SECRET) throw new Error('Set SESSION_SECRET in .env');
@@ -53,14 +60,32 @@ app.post('/login', (req, res, next) => {
     const {username, password} = req.body;
     // Fix 1: parameterised query, so input cant change the SQL
     const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
-    // Fix 2: check password against the stored bcrypt hash 
-    if (!user || !bcrypt.compareSync(password, user.password_hash)) {
-        return res.status(401).render('login', {error: 'Wrong username or password'});
+    const fail = () => res.status(401).render('login', {error: 'Wrong username or password'});
+    // Fix: block login while the account is locked
+    if (!user || (user.locked_until && user.locked_until > Date.now())) {
+        logger.warn('login_failure', {username});
+        return fail();
     }
+    // A lock that has expired resets the counter
+    if (user.locked_until) {
+        db.prepare('UPDATE users SET failed_attempts=0, locked_until=NULL WHERE id=?').run(user.id);
+        user.failed_attempts = 0;
+    }
+    // Fix 2: check password against the stored bcrypt hash 
+    if (!bcrypt.compareSync(password, user.password_hash)) {
+        const attempts = user.failed_attempts + 1;
+        const until = attempts >= 5 ? Date.now() + 15 * 60 * 1000: null; // lock 15 mins after 5 attempts
+        db.prepare('UPDATE users SET failed_attempts=?, locked_until=? WHERE id=?').run(attempts, until, user.id);
+        logger.warn(until ? 'account_locked' : 'login_failure', {username});
+        return fail();
+    }
+    db.prepare('UPDATE users SET failed_attempts=0, locked_until=NULL WHERE id=?').run(user.id);
+    logger.info('login_success', {username});
     signIn(req, res, next, user);
 });
 
 app.post('/logout', (req, res, next) => {
+    logger.info('logout', {username: req.session.user?.username});
     req.session.destroy(err => {if (err) return next(err); res.clearCookie('connect.sid'); res.redirect('/');});
 });
 
@@ -81,6 +106,7 @@ app.get('/posts/:id', (req, res) => {
     const comments = db.prepare('SELECT * FROM comments WHERE post_id=? ORDER BY id').all(post.id);
     res.render('post', {post, comments});
 });
+
 app.post('/posts/:id/comments', (req, res) => {
     if (!req.session.user) return res.redirect('/login');
     db.prepare('INSERT INTO comments (post_id, username, body) VALUES (?,?,?)').run(req.params.id, req.session.user.username, req.body.body);
@@ -88,23 +114,32 @@ app.post('/posts/:id/comments', (req, res) => {
 });
 
  // Fix: check the admin role on the server
- function adminOnly(req, res, next) {
+function adminOnly(req, res, next) {
     if (!req.session.user) return res.redirect('/login');
-    if (req.session.user.role !== 'admin')
+    if (req.session.user.role !== 'admin') {logger.warn('admin_denied', {username: req.session.user.username});
         return res.sendStatus(403);
+    }
     next();
- }
- app.get('/admin', adminOnly, (req, res) => {
+}
+app.get('/admin', adminOnly, (req, res) => {
     const users = db.prepare('SELECT id, username, email, role FROM users').all();
     res.render('admin', {users, posts: db.prepare('SELECT * FROM posts').all()});
- });
+});
+
 app.post('/admin/delete/:id', adminOnly, (req, res) => {
     db.prepare('DELETE FROM posts WHERE id=?').run(req.params.id);
+    logger.info('admin_delete', {username: req.session.user.username, postId: req.params.id});
     res.redirect('/admin');
 });
 
-// Vulnerability 5: error details shown to the user
-app.use((err, req, res, next) => res.status(500).send('<pre>' + err.stack + '</pre>'));
-
+// Fix: generic message to the user, detail goes to the log
+app.use((err, req, res, next) => {
+    if (err.code === 'EBADCSRFTOKEN') {
+        logger.warn('csrf_failure');
+        return res.sendStatus(403);
+        }
+        logger.error('server_error', {message: err.message});
+        res.status(500).send('Something went wrong');
+});
 
 app.listen(process.env.PORT || 3000);
