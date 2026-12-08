@@ -11,7 +11,7 @@ The `insecure` branch has deliberate vulnerabilities. Only run on own machine (l
 - `secure` - The same app with those fixed, with CSRF tokens, session management, security headers, logging and monitoring
 
 ## Setup
-You need Node.js 20 or later and Git
+You need Node.js 22 or later and Git
 
 ```bash
 git clone https://github.com/jnolan09/SecureVsInsecure.git
