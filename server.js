@@ -1,3 +1,4 @@
+// INSECURE branch - deliberately vulnerable, local demo only, do not deploy
 const express = require('express');
 const session = require('express-session');
 const db = require ('./db');

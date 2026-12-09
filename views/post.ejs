@@ -4,6 +4,7 @@
 <h2>Comments</h2>
 <% for (const c of comments) { %>
     <p><%= c.username %></p>
+    <%# Vulnerability 3: stored XSS - comment body printed unescaped %>
     <p class="comment"><%- c.body %></p>
 <% } %>
 <% if (user) { %>
