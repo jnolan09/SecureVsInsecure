@@ -1,6 +1,6 @@
 // Playwright tests for SecureVsInsecure
 // Same 4 tests on both branches: secure should pass all 4
-// Insecure should only pass T1 
+// Insecure should only pass T8 
 
 const {test, expect} = require('@playwright/test');
 
@@ -12,8 +12,8 @@ async function login(page, name, password) {
     await page.click('main button');
 }
 
-// T1: normal use - register a new user, log out and log back in
-test('T1 register and log in', async ({page}) => {
+// T8: normal use - register a new user, log out and log back in
+test('T8 register and log in', async ({page}) => {
     const name = 'student' + Date.now();
     await page.goto('/register');
     await page.fill('#username', name);
@@ -32,8 +32,8 @@ test('T2 reject SQL injection', async ({page}) => {
     await expect(page.locator('.who')).toHaveCount(0);
 });
 
-// T3: stored XSS - HTML in a comment should show as text, not run
-test('T3 display comment as text', async ({page}) => {
+// T5: stored XSS - HTML in a comment should show as text, not run
+test('T5 display comment as text', async ({page}) => {
     await login(page, 'alice', 'alicepassword26');
     await page.goto('/posts/1');
     await page.fill('#comment', '<b>hi</b>');
@@ -41,8 +41,8 @@ test('T3 display comment as text', async ({page}) => {
     await expect(page.locator('.comment').last()).toHaveText('<b>hi</b>');
 });
 
-// T4: CSRF - a comment sent without the hidden token should return 403
-test('T4 reject missing CSRF token', async ({page}) => {
+// T7: CSRF - a comment sent without the hidden token should return 403
+test('T7 reject missing CSRF token', async ({page}) => {
     await login(page, 'alice', 'alicepassword26');
     const response = await page.request.post('/posts/1/comments', {form: {body: 'test'}, maxRedirects: 0});
     expect(response.status()).toBe(403);
