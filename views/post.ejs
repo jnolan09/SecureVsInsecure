@@ -4,7 +4,7 @@
 <h2>Comments</h2>
 <% for (const c of comments) { %>
     <p><%= c.username %></p>
-    <%# Fix 3: <%= escapes the stored comment %>
+    <%# Fix 3: escaped output tag, so the stored comment shows as text %>
     <p class="comment"><%= c.body %></p>
 <% } %>
 <% if (user) { %>

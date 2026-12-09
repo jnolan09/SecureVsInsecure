@@ -5,7 +5,7 @@
     <input id="q" name="q" value="<%= q %>">
     <button>Search</button>
 </form>
-<%# Fix 2: <%= escapes q, so script tags show as text %>
+<%# Fix 2: <%= escaped ouput tag, so script tags show as text %>
 <% if (q) {%><p>Results for: <%= q %></p><%} %>
 <% for (const post of posts) { %>
     <h2><a href="/posts/<%= post.id %>"><%= post.title %></a></h2>
